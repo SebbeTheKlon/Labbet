@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Workspace OS</title>
+    <style>
+        :root {
+            /* Harmonisk, minimalistisk färgpalett */
+            --bg-body: #f8fafc;
+            --bg-sidebar: #0f172a;
+            --bg-surface: #ffffff;
+            --text-main: #334155;
+            --text-sidebar: #94a3b8;
+            --text-sidebar-hover: #ffffff;
+            --accent: #3b82f6;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
+
+        body { display: flex; height: 100vh; background-color: var(--bg-body); color: var(--text-main); overflow: hidden; }
+
+        /* Sidomeny (Sidebar) */
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 0;
+        }
+
+        .sidebar-header { padding: 0 1.5rem 2rem 1.5rem; color: white; font-size: 1.2rem; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 1rem; }
+
+        .nav-item {
+            padding: 0.75rem 1.5rem;
+            color: var(--text-sidebar);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item:hover, .nav-item.active { background-color: rgba(255,255,255,0.05); color: var(--text-sidebar-hover); border-left: 3px solid var(--accent); }
+
+        /* Huvudinnehåll */
+        .main-content { flex: 1; display: flex; flex-direction: column; }
+
+        /* Toppmeny (Header & Vy-växlare) */
+        .topbar {
+            height: 70px;
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .module-title { font-size: 1.25rem; font-weight: 600; }
+
+        .view-switchers { display: flex; gap: 0.5rem; }
+        
+        .view-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            background: var(--bg-surface);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+        .view-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+        /* Universal Capture i Toppmenyn */
+        .universal-capture {
+            width: 300px;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--bg-body);
+            outline: none;
+        }
+        .universal-capture:focus { border-color: var(--accent); }
+
+        /* Arbetsyta (Här renderas vyerna) */
+        .workspace { flex: 1; padding: 2rem; overflow-y: auto; }
+        
+        .placeholder-content {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 1.2rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- SIDOMENY -->
+    <div class="sidebar">
+        <div class="sidebar-header">AI Workspace OS</div>
+        
+        <div class="nav-item active" onclick="switchModule('Startskärm (Daily Briefing)')">🏠 Startskärm</div>
+        <div class="nav-item" onclick="switchModule('Projektuppföljning')">📊 Projekt</div>
+        <div class="nav-item" onclick="switchModule('Promptbibliotek')">⚡ Prompts</div>
+        <div class="nav-item" onclick="switchModule('Göra-listor')">✓ Uppgifter</div>
+        <div class="nav-item" onclick="switchModule('Kalender & Tid')">📅 Kalender</div>
+        <div class="nav-item" onclick="switchModule('Månadsutvärdering')">📈 Utvärdering</div>
+        <div class="nav-item" onclick="switchModule('Playbooks & Kunskap')">📚 Playbooks</div>
+        <div class="nav-item" onclick="switchModule('PDF & Resurser')">📄 Dokument</div>
+        <div class="nav-item" onclick="switchModule('Feedback-Hub (AI)')">🤖 AI Feedback</div>
+    </div>
+
+    <!-- HUVUDYTA -->
+    <div class="main-content">
+        
+        <!-- TOPPMENY -->
+        <div class="topbar">
+            <div class="module-title" id="current-module-title">Startskärm (Daily Briefing)</div>
+            
+            <input type="text" class="universal-capture" placeholder="Snabbtangenter... (Snart Ctrl+K)">
+            
+            <div class="view-switchers" id="view-controls">
+                <!-- Vy-knappar renderas dynamiskt beroende på modul -->
+                <button class="view-btn active">Översikt</button>
+            </div>
+        </div>
+
+        <!-- ARBETSYTA (Här injectas listor, kanban etc) -->
+        <div class="workspace">
+            <div class="placeholder-content" id="workspace-content">
+                Innehåll för Startskärm (Daily Briefing) kommer renderas här.
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Enkel logik för att byta modul rent visuellt för nu
+        function switchModule(moduleName) {
+            // Uppdatera rubrik
+            document.getElementById('current-module-title').innerText = moduleName;
+            
+            // Uppdatera aktivt tillstånd i menyn
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // Ändra innehållet
+            document.getElementById('workspace-content').innerText = `Data för ${moduleName} kommer renderas här baserat på vald vy. (Databasstruktur krävs)`;
+
+            // Ändra vy-knappar beroende på flik (Exempel)
+            const viewControls = document.getElementById('view-controls');
+            if(moduleName === 'Projektuppföljning') {
+                viewControls.innerHTML = `<button class="view-btn active">Kanban</button> <button class="view-btn">Lista</button>`;
+            } else if (moduleName === 'Promptbibliotek') {
+                viewControls.innerHTML = `<button class="view-btn active">Gallerivy</button> <button class="view-btn">Mappstruktur</button>`;
+            } else {
+                viewControls.innerHTML = `<button class="view-btn active">Standardvy</button>`;
+            }
+        }
+    </script>
+</body>
+</html>
